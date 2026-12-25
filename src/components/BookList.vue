@@ -47,6 +47,31 @@ async function addBook() {
   }
 }
 
+async function deleteBook(id) {
+  if (!confirm('Möchtest du dieses Buch wirklich löschen?')) {
+    return
+  }
+
+  try {
+    error.value = ''
+
+    const response = await fetch(
+      `https://book-wishlist-backend.onrender.com/books/${id}`,
+      {
+        method: 'DELETE'
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error('Buch konnte nicht gelöscht werden')
+    }
+
+    await loadBooks()
+
+  } catch (err) {
+    error.value = err.message
+  }
+}
 
 async function loadBooks() {
   try {
@@ -104,6 +129,10 @@ onMounted(() => {
       <li v-for="book in books" :key="book.id">
         <strong>{{ book.title }}</strong>
         – {{ book.author }} ({{ book.priority }})
+
+        <button type="button" @click="deleteBook(book.id)">
+          Löschen
+        </button>
       </li>
     </ul>
   </div>
